@@ -20,15 +20,13 @@ body {
   border: 1px solid #d4af37;
   border-radius: 20px;
   padding: 30px;
-  width: 80%;
+  width: 75%;
   max-width: 400px;
   box-shadow: 0 0 30px #d4af3730;
 }
-h1 {font-size: 38px;}
-p {color: #eeeeee;}
 button {
   background: #d4af37;
-  color: #08130d;
+  color: black;
   border: none;
   padding: 20px;
   border-radius: 12px;
@@ -37,59 +35,67 @@ button {
   cursor: pointer;
   width: 100%;
 }
-button:disabled {opacity: 0.5;}
-footer {
-  margin-top: 30px;
-  font-size: 12px;
+button:disabled {
+  opacity: 0.5;
+}
+p {
+  color: white;
 }
 </style>
 </head>
 <body>
 <div class="painel">
-<h1>♛ LOKIMAZE</h1>
-<h4>ALERTAS INTERATIVOS</h4>
-<hr>
-<h2>Quer chamar minha atenção?</h2>
-<p>Pressione o botão abaixo!</p>
-<button id="botao" onclick="enviar()">
-🔔 OLHA MINHA MENSAGEM!
-</button>
-<p id="status">Alerta disponível</p>
-<footer>© 2026 LOKIMAZE</footer>
+  <h1>LOKIMAZE</h1>
+  <h2>LIVE ALERTS</h2>
+  <p>Chame a atenção do streamer!</p>
+  <button id="botao" onclick="enviar()">
+    🔔 ALERTA DE CHAT
+  </button>
+  <p id="status">Pronto para enviar</p>
 </div>
 
-<audio id="audio" src="alerta.mp3"></audio>
-
 <script>
+const url = "https://lokimaze-alerts-default-rtdb.firebaseio.com/alert.json";
+
 async function enviar() {
   const botao = document.getElementById("botao");
   const status = document.getElementById("status");
-  const audio = document.getElementById("audio");
-
   botao.disabled = true;
+
   try {
-    audio.currentTime = 0;
-    await audio.play();
-  } catch (erro) {
-    status.innerText = "Erro ao reproduzir áudio";
-    botao.disabled = false;
-    return;
-  }
+    const resposta = await fetch(url, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({".sv": "timestamp"})
+    });
 
-  let tempo = 30;
-  status.innerText = "Aguarde " + tempo + " segundos";
-
-  const intervalo = setInterval(() => {
-    tempo--;
-    status.innerText = "Aguarde " + tempo + " segundos";
-
-    if (tempo <= 0) {
-      clearInterval(intervalo);
-      botao.disabled = false;
-      status.innerText = "Alerta disponível";
+    if (!resposta.ok) {
+      if (resposta.status === 401 || resposta.status === 403) {
+        throw new Error("Aguarde 60 segundos ou verifique as regras.");
+      }
+      throw new Error("Falha ao enviar o alerta.");
     }
-  }, 1000);
+
+    let segundos = 60;
+    status.textContent = "Alerta enviado com sucesso!";
+
+    const timer = setInterval(() => {
+      segundos--;
+      status.textContent = "Aguarde " + segundos + "s";
+
+      if (segundos <= 0) {
+        clearInterval(timer);
+        botao.disabled = false;
+        status.textContent = "Pronto para enviar";
+      }
+    }, 1000);
+
+  } catch (erro) {
+    status.textContent = erro.message;
+    botao.disabled = false;
+  }
 }
 </script>
 </body>
 </html>
+
