@@ -2,10 +2,94 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LOKIMAZE ALERTS</title>
+<style>
+body {
+  background: radial-gradient(#193b26, #050805);
+  color: #d4af37;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+.painel {
+  background: #09150e;
+  border: 1px solid #d4af37;
+  border-radius: 20px;
+  padding: 30px;
+  width: 80%;
+  max-width: 400px;
+  box-shadow: 0 0 30px #d4af3730;
+}
+h1 {font-size: 38px;}
+p {color: #eeeeee;}
+button {
+  background: #d4af37;
+  color: #08130d;
+  border: none;
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  width: 100%;
+}
+button:disabled {opacity: 0.5;}
+footer {
+  margin-top: 30px;
+  font-size: 12px;
+}
+</style>
 </head>
-<body style="background:#111;color:gold;text-align:center;">
-<h1>LOKIMAZE ALERTS</h1>
-<p>Site funcionando!</p>
+<body>
+<div class="painel">
+<h1>♛ LOKIMAZE</h1>
+<h4>ALERTAS INTERATIVOS</h4>
+<hr>
+<h2>Quer chamar minha atenção?</h2>
+<p>Pressione o botão abaixo!</p>
+<button id="botao" onclick="enviar()">
+🔔 OLHA MINHA MENSAGEM!
+</button>
+<p id="status">Alerta disponível</p>
+<footer>© 2026 LOKIMAZE</footer>
+</div>
+
+<audio id="audio" src="alerta.mp3"></audio>
+
+<script>
+async function enviar() {
+  const botao = document.getElementById("botao");
+  const status = document.getElementById("status");
+  const audio = document.getElementById("audio");
+
+  botao.disabled = true;
+  try {
+    audio.currentTime = 0;
+    await audio.play();
+  } catch (erro) {
+    status.innerText = "Erro ao reproduzir áudio";
+    botao.disabled = false;
+    return;
+  }
+
+  let tempo = 30;
+  status.innerText = "Aguarde " + tempo + " segundos";
+
+  const intervalo = setInterval(() => {
+    tempo--;
+    status.innerText = "Aguarde " + tempo + " segundos";
+
+    if (tempo <= 0) {
+      clearInterval(intervalo);
+      botao.disabled = false;
+      status.innerText = "Alerta disponível";
+    }
+  }, 1000);
+}
+</script>
 </body>
 </html>
