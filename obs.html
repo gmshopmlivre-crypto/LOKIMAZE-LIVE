@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>LOKIMAZE OBS</title>
+<style>
+body {
+  background: transparent;
+  margin: 0;
+  overflow: hidden;
+}
+</style>
+</head>
+<body>
+
+<audio id="som" src="alerta.mp3" preload="auto"></audio>
+
+<script>
+const url = "https://lokimaze-alerts-default-rtdb.firebaseio.com/alert.json";
+let ultimo = null;
+let iniciado = false;
+
+async function verificar() {
+  try {
+    const resposta = await fetch(url, {
+      cache: "no-store"
+    });
+
+    if (!resposta.ok) return;
+
+    const alerta = await resposta.json();
+
+    if (iniciado && alerta !== null && alerta !== ultimo) {
+      const som = document.getElementById("som");
+      som.currentTime = 0;
+      som.volume = 1;
+      som.play().catch(console.error);
+    }
+
+    ultimo = alerta;
+    iniciado = true;
+
+  } catch (erro) {
+    console.error(erro);
+  } finally {
+    setTimeout(verificar, 2000);
+  }
+}
+
+verificar();
+</script>
+
+</body>
+</html>
