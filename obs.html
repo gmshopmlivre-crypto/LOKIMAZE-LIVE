@@ -7,18 +7,39 @@
 body {
   background: transparent;
   margin: 0;
-  overflow: hidden;
+  color: gold;
+  font-family: Arial;
 }
 </style>
 </head>
 <body>
 
+<div id="status">Conectando...</div>
+<button id="teste">Testar áudio</button>
+
 <audio id="som" src="alerta.mp3" preload="auto"></audio>
 
 <script>
 const url = "https://lokimaze-alerts-default-rtdb.firebaseio.com/alert.json";
-let ultimo = null;
+
+let ultimo;
 let iniciado = false;
+
+const som = document.getElementById("som");
+const status = document.getElementById("status");
+
+async function tocar() {
+  try {
+    som.currentTime = 0;
+    som.volume = 1;
+    await som.play();
+    status.textContent = "Áudio reproduzindo!";
+  } catch (erro) {
+    status.textContent = "Erro de áudio: " + erro.message;
+  }
+}
+
+document.getElementById("teste").onclick = tocar;
 
 async function verificar() {
   try {
@@ -26,22 +47,23 @@ async function verificar() {
       cache: "no-store"
     });
 
-    if (!resposta.ok) return;
+    if (!resposta.ok) {
+      throw new Error("HTTP " + resposta.status);
+    }
 
     const alerta = await resposta.json();
 
-    if (iniciado && alerta !== null && alerta !== ultimo) {
-      const som = document.getElementById("som");
-      som.currentTime = 0;
-      som.volume = 1;
-      som.play().catch(console.error);
+    if (!iniciado) {
+      status.textContent = "Firebase conectado!";
+    } else if (alerta !== null && alerta !== ultimo) {
+      await tocar();
     }
 
     ultimo = alerta;
     iniciado = true;
 
   } catch (erro) {
-    console.error(erro);
+    status.textContent = "Erro de conexão: " + erro.message;
   } finally {
     setTimeout(verificar, 2000);
   }
